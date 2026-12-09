@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# Open Proton Mail. A mailto: link opens a compose window with that address.
+url="${1:-}"
+inbox="https://mail.proton.me/u/0/inbox"
+
+if [[ $url != *[[:cntrl:]]* && ${url,,} == mailto:* ]]; then
+  encoded=$(jq -rn --arg v "$url" '$v|@uri')
+  exec omarchy-launch-webapp "${inbox}#mailto=${encoded}"
+fi
+
+exec omarchy-launch-webapp "$inbox"

@@ -1,0 +1,62 @@
+#!/bin/bash
+# Remove the preinstalled Omarchy launchers this desktop does not use.
+# Omarchy recopies the stock launchers on refresh, so this also runs
+# from the post-boot and post-update hooks.
+
+set -euo pipefail
+
+apps_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$apps_dir"
+
+names=(
+  "Basecamp"
+  "ChatGPT"
+  "Discord"
+  "Google Contacts"
+  "Google Maps"
+  "Google Messages"
+  "Google Photos"
+  "HEY"
+  "WhatsApp"
+  "Zoom"
+)
+
+for name in "${names[@]}"; do
+  rm -f "$apps_dir/$name.desktop"
+done
+
+update-desktop-database "$apps_dir" >/dev/null 2>&1 || true
+
+python3 - <<'PY'
+import pathlib
+
+path = pathlib.Path.home() / ".config" / "mimeapps.list"
+text = path.read_text() if path.exists() else ""
+if text and not text.endswith("\n"):
+    text += "\n"
+
+header = "[Removed Associations]"
+wanted = [
+    "x-scheme-handler/mailto=HEY.desktop",
+    "x-scheme-handler/zoommtg=Zoom.desktop",
+    "x-scheme-handler/zoomus=Zoom.desktop",
+]
+
+lines = text.splitlines()
+if header not in lines:
+    if lines and lines[-1] != "":
+        lines.append("")
+    lines.append(header)
+
+start = lines.index(header) + 1
+end = start
+while end < len(lines) and not lines[end].startswith("["):
+    end += 1
+
+present = set(lines[start:end])
+insert = [item for item in wanted if item not in present]
+lines[end:end] = insert
+
+path.parent.mkdir(parents=True, exist_ok=True)
+path.write_text("\n".join(lines) + "\n")
+PY
