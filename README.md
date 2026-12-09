@@ -58,7 +58,13 @@ That removes Basecamp, ChatGPT, Discord, Google Contacts, Google Maps, Google Me
 
 ## 3. Keybindings
 
-If `~/.config/hypr/bindings.lua` already contains the comment `omarchy-setup: user bindings`, leave the file as it is.
+If `~/.config/hypr/bindings.lua` already contains the comment `omarchy-setup: user bindings`, do not insert the block again. When that block does not already unbind `SUPER + SHIFT + F` and bind `SUPER + E` to the file manager, add these lines inside it:
+
+```lua
+-- File manager is Super+E. Super+Shift+F no longer opens it.
+hl.unbind("SUPER + SHIFT + F")
+o.bind("SUPER + E", "File manager", { omarchy = "files" })
+```
 
 Otherwise insert the contents of `config/bindings.lua` once, after the opening comment and before the "See current bindings" comment. Do not add the block a second time.
 
@@ -75,6 +81,7 @@ Fix any error that command reports before continuing. The bindings this adds:
 | --- | --- |
 | Super+D | Omarchy menu. Super+Space no longer opens it. |
 | Super+B | Default browser. Super+Shift+B no longer does. |
+| Super+E | File manager. Super+Shift+F no longer opens it. |
 | Super+Shift+E | Proton Mail inbox |
 | Super+Shift+Alt+E | New Proton Mail message |
 | Super+Shift+P | Immich |
@@ -155,6 +162,7 @@ Confirm all of these before you finish:
 - `~/.local/share/applications/` has Proton Mail, Proton Drive, Immich, Jellyfin, Seer, Nextcloud, and Grok Chat, and does not have Discord, HEY, Zoom, ChatGPT, WhatsApp, Basecamp, or the Google Contacts, Maps, Messages, or Photos launchers.
 - `xdg-mime query default x-scheme-handler/mailto` prints `Proton Mail.desktop`.
 - `hyprctl configerrors` prints nothing.
+- `omarchy menu keybindings --print` shows `SUPER + E` as File manager and does not show `SUPER SHIFT + F` as File manager.
 - `omarchy bar get omarchy.elsewhen cities` lists the five cities above.
 - The theme name file is `hackerman`.
 - `pacman -Q tailscale` succeeds, `systemctl is-enabled tailscaled` prints `enabled`, and the Tailscale admin launcher exists.

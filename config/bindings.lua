@@ -21,3 +21,7 @@ hl.unbind("SUPER + SHIFT + C") -- HEY calendar
 o.rebind("SUPER + SHIFT + E", "Proton Mail", { webapp = "https://mail.proton.me/u/0/inbox" })
 o.rebind("SUPER + SHIFT + ALT + E", "New email", { webapp = "https://mail.proton.me/u/0/inbox#mailto=mailto:" })
 o.rebind("SUPER + SHIFT + P", "Immich", { webapp = "http://immich.uncleslapnuts.com", focus = true })
+
+-- File manager is Super+E. Super+Shift+F no longer opens it.
+hl.unbind("SUPER + SHIFT + F")
+o.bind("SUPER + E", "File manager", { omarchy = "files" })
